@@ -6,10 +6,10 @@ travisgadow@protonmail.com · [LinkedIn](https://www.linkedin.com/in/travisgadow
 
 Ab Ende Dezember 2026 in Berlin. Ich suche eine Ausbildung als Fachinformatiker für Systemintegration oder IT-System-Elektroniker (Beginn 2027) oder eine Einstiegsstelle im IT-Support. Deutsch: A2, Ziel B1.
 
-**How I work:** I'm not a programmer. I design the system, AI coding assistants write the code under my direction, and I deploy, test and debug it myself on Linux servers.
+**How I work:** I'm not a programmer. My work is workflow automation and operations: AI coding assistants write any code, and I deploy, test and debug it myself on Linux servers.
 
-### DialHaven (since January 2026)
-A prototype AI phone receptionist for small businesses. Twilio → voice bridge behind nginx on an Ubuntu VPS (systemd, TLS, SSH keys) → n8n post-call workflows (summary, lead log, e-mail and alerts).
+### DialHaven: Automation & Operations Specialist (since January 2026)
+DialHaven is a small company in the San Francisco Bay Area that provides AI phone receptionists for small businesses. I work on the call pipeline: Twilio → voice bridge behind nginx on an Ubuntu VPS (systemd, TLS, SSH keys) → n8n post-call workflows (summary, lead log, e-mail and alerts).
 - Traced a fault where every call was processed twice (two webhooks fired). The fix checks the call ID before writing anything.
 - Reviewed the pipeline in September 2026 and traced faults in the logs, including a lead-logging step that failed silently.
 - Daily off-server backups with integrity checks; health checks with alerts.
