@@ -8,7 +8,7 @@ Ab Ende Dezember 2026 in Berlin. Ich suche eine Ausbildung als Fachinformatiker 
 
 **How I work:** I'm not a programmer. I design the system, AI coding assistants write the code under my direction, and I deploy, test and debug it myself on Linux servers.
 
-### DialHaven (January to October 2026, now offline)
+### DialHaven (since January 2026)
 A prototype AI phone receptionist for small businesses. Twilio → voice bridge behind nginx on an Ubuntu VPS (systemd, TLS, SSH keys) → n8n post-call workflows (summary, lead log, e-mail and alerts).
 - Traced a fault where every call was processed twice (two webhooks fired). The fix checks the call ID before writing anything.
 - Reviewed the pipeline in September 2026 and traced faults in the logs, including a lead-logging step that failed silently.

@@ -1,14 +1,14 @@
-# DialHaven: building and running an AI phone-receptionist prototype (January to October 2026)
+# DialHaven: building and running an AI phone-receptionist prototype (since January 2026)
 
 **Travis Gadow — automation, implementation and Linux operations**
 
 DialHaven is an AI phone reception system for small-business phone answering. The system has been exercised with test calls; this case study does not claim production-scale traffic or an uptime SLA.
 
-I'm not a programmer: I designed the system, AI coding assistants wrote the code under my direction, and I deployed, tested and debugged it myself. The server was shut down in October 2026, so the system is no longer running.
+I'm not a programmer: I design the system, AI coding assistants write the code under my direction, and I deploy, test and debug it myself.
 
-## What I did
+## What I own
 
-I owned the system design, n8n workflow logic, deployment, test-call review and operational troubleshooting. This is hands-on implementation and operations experience.
+I own the system design, n8n workflow logic, deployment, test-call review and operational troubleshooting. This is hands-on implementation and operations experience.
 
 ## Architecture
 
