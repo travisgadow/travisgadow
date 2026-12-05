@@ -1,75 +1,61 @@
-# DialHaven: running the AI phone-receptionist call pipeline
+# DialHaven: running the AI phone-receptionist call workflows
 
-**Travis Gadow — automation, implementation and Linux operations**
+**Travis Gadow, Automation & Operations Specialist**
 
-DialHaven is a small company in the San Francisco Bay Area that provides AI phone receptionists for small businesses. I have worked there full-time since January 2026 as Automation & Operations Specialist. This case study covers the call pipeline I work on; it does not claim production-scale traffic or an uptime SLA.
+DialHaven is a small company in the San Francisco Bay Area that provides AI phone receptionists for small businesses. I have worked there full-time since January 2026. This write-up covers the call workflows I look after. It does not claim production-scale traffic or an uptime guarantee.
 
-I'm not a programmer: AI coding assistants write any code, and I deploy, test and debug it myself.
+I'm not a programmer: my side is the n8n workflows and the day-to-day running of the service.
 
 ## My role
 
-I'm responsible for the n8n workflow logic, deployment, test-call review and operational troubleshooting. This is hands-on implementation and operations experience.
+I look after the n8n workflows, run test calls and sort out problems when something goes wrong.
 
-## Architecture
+## How a call flows
 
 ```mermaid
 flowchart LR
-  A[Caller] --> B[Twilio Media Streams]
-  B --> C[nginx / TLS]
-  C --> D[Voice bridge on Ubuntu VPS]
-  D <--> E[Voice model and backend reasoning]
-  D <--> F[Calendar tools]
-  D --> G[Turn log and completion callback]
-  G --> H[n8n post-call workflow]
-  H --> I[Summary and outcome records]
-  H --> J[Lead logging and alerts]
+  A[Caller] --> B[Twilio phone number]
+  B --> C[AI receptionist]
+  C --> D[Calendar booking]
+  C --> E[n8n post-call workflow]
+  E --> F[Call summary]
+  E --> G[Lead log and alerts]
 ```
 
-The bridge handles live conversation and calendar tools. n8n handles post-call processing rather than the live audio loop. Linux services are managed with systemd; nginx provides the public reverse-proxy and TLS boundary.
+After each call, an n8n workflow writes a summary, logs the lead and alerts the right person. The service runs on an Ubuntu server.
 
-## Incident: duplicate post-call processing
+## Problem: every call logged twice
 
-**Symptom:** a single call created two summaries, outcome rows and alerts.
+**Symptom:** one call created two summaries, two log rows and two alerts.
 
-**Diagnosis:** Twilio's status callback and the bridge's completion callback both entered the post-call lane. Execution pairs showed the same call being processed twice.
+**What I found:** the workflow logs showed the same call arriving twice, from two different triggers.
 
-**Correction:** the Twilio fallback waits for the bridge to report first, then checks whether an outcome already exists for the call ID. It stops when the call is already logged. If that lookup fails, processing continues: a duplicate alert is preferable to silently losing a lead.
+**Fix:** before writing anything, the workflow now checks whether the call is already logged and stops if it is. If that check itself fails, the call is still processed: a duplicate alert is better than losing a lead.
 
-**Verification recorded in September 2026:** the reviewed path completed an emulated booking call, produced the expected calendar event reference and recorded no post-call errors. This was a controlled test, not a customer-volume benchmark.
+**Check:** a controlled test call in September 2026 was booked and recorded once, with no errors. This was a test, not a measurement under real call volume.
 
-**Lesson:** overlapping delivery paths need an explicit duplicate-handling policy. A check-before-write gate reduces duplicates but should not be presented as an atomic exactly-once guarantee.
+## Problem: lead records missing without a warning
 
-## Incident: lead records silently missing
+A step that writes leads to the log was missing its column setup. It failed, but the workflow was set to carry on, so nobody noticed the missing records.
 
-A lead-writing node used a mode requiring a column schema, but the schema was missing. The node failed while its error-handling setting allowed execution to continue, hiding the missing records.
+I fixed the column setup and checked how failed writes are retried and followed up. The September review also found other workflow faults and gaps in monitoring.
 
-I corrected the schema and reviewed fallback writes, retry behaviour and follow-up handling. The wider September review covered eight workflow bugs and five bridge bugs, plus monitoring gaps. The important result is understandable failure handling, not the bug count alone.
+## Keeping it running
 
-## Operational safeguards
+- Daily backups stored off the server, with daily and monthly copies kept.
+- Each backup is checked automatically to make sure it is complete and readable.
+- A restore test confirmed the workflow data could be recovered. A full rebuild on a clean server has not been tested yet.
+- Health checks with alerts for the services and the phone line.
+- Passwords and keys are kept out of shared workflow files.
+- The previous setup was kept as a fallback during the September changeover.
 
-- Daily off-server backup snapshots, with documented daily/monthly retention.
-- Backup verification includes checksums, compressed-file tests, database integrity and required-file checks.
-- The documented recovery-input test checked the n8n database, database dump completeness and a workflow-history bundle that could be cloned. It did **not** establish a full clean-server recovery drill.
-- Health checks cover services and the bridge entry point; deeper probes check the telephony route and a controlled call path.
-- Environment-based secret handling rather than embedding credentials in public workflow exports.
-- Previous bridge configuration retained as a rollback path during the September cutover.
+## What I can talk about in an interview
 
-## Performance evidence, accurately scoped
+- How a call moves from the phone number to the summary and the lead log.
+- How the logs showed the duplicate calls and the missing lead records.
+- Why it is better to risk a duplicate alert than to lose a lead.
+- Backups: what a successful backup check proves, and what still needs a full restore test.
 
-September testing documented response audio beginning approximately **1.25–1.75 seconds after speech started**, while the caller was still speaking. That is a full-duplex observation—not a 1.25–1.75-second delay measured after end-of-speech.
+## Scope
 
-A separate backend-model comparison considered five candidates, with three trials per tested candidate on a booking task; one candidate was eliminated on price. These small tests guided a project decision and are not a statistically robust end-to-end latency benchmark or a current performance guarantee.
-
-## What I can discuss in an interview
-
-- How to trace a call from telephony through the bridge to post-call processing.
-- How execution logs exposed duplicate callbacks and missing lead writes.
-- Trade-offs between avoiding duplicates and avoiding lost leads.
-- systemd service management, reverse-proxy configuration and rollback planning.
-- What a successful backup integrity test proves—and what still requires a full recovery drill.
-
-## Scope and evidence
-
-This is a sanitized retrospective of the September 2026 system, based on project records. It contains no customer records, account identifiers, credentials, private infrastructure addresses or exported production configuration. The diagram was reconstructed for this case study; it is not an exported live workflow.
-
-No live call or full-server recovery was performed to prepare this document. The next stronger proof would be a fresh controlled test and a complete isolated recovery drill.
+This is a summary of the September 2026 setup. It contains no customer records, account details, passwords or server addresses. The diagram was drawn for this write-up.
