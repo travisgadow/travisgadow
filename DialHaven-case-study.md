@@ -2,7 +2,7 @@
 
 **Travis Gadow, Automation & Operations Specialist**
 
-DialHaven is a small company in the San Francisco Bay Area that provides AI phone receptionists for small businesses. I have worked there full-time since January 2026. This write-up covers the call workflows I look after. It does not claim production-scale traffic or an uptime guarantee.
+DialHaven is a small company in the San Francisco Bay Area that provides AI phone receptionists for small businesses. I have worked there since January 2026, full-time since November 2026. This write-up covers the call workflows I look after. It does not claim production-scale traffic or an uptime guarantee.
 
 I'm not a programmer: my side is the n8n workflows and the day-to-day running of the service.
 
